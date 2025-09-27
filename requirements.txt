@@ -1,0 +1,36 @@
+# Credit Card Fraud Detection with Homomorphic Encryption - Requirements
+# This file contains all the Python packages needed for the homomorphic encryption project
+#
+# Usage:
+#   pip install -r requirements.txt
+#
+# For production/development, consider using pinned versions:
+#   pip install -r requirements.txt --upgrade
+
+# Core data science libraries
+pandas==2.3.2
+numpy==2.3.3
+scikit-learn==1.7.2
+scipy==1.16.2
+joblib==1.5.2
+threadpoolctl==3.6.0
+
+# Homomorphic encryption library (TenSEAL for CKKS scheme)
+tenseal==0.3.16
+
+# Web application framework
+flask==3.1.2
+flask-cors==6.0.1
+
+# Optional: For better performance and additional features
+# Uncomment the following lines if you plan to add machine learning components
+# scikit-learn==1.3.0
+
+# Optional: For data visualization
+# matplotlib==3.8.0
+# seaborn==0.12.0
+
+# Development dependencies (optional)
+# pytest==7.4.0      # For testing
+# black==23.7.0      # For code formatting
+# flake8==6.0.0      # For linting

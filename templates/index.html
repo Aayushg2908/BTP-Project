@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homomorphic Encryption ML Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .config-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .config-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .config-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .array-input {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .array-input input {
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .run-button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .run-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .run-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .results-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .results-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-running {
+            background: #ffc107;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-success {
+            background: #28a745;
+        }
+
+        .status-error {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin: 15px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .array-input {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Homomorphic Encryption ML Dashboard</h1>
+            <p>Configure parameters and compare plaintext vs encrypted performance</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Configuration Panel -->
+            <div class="config-panel">
+                <h2><i class="fas fa-cog"></i> Configuration</h2>
+                
+                <div class="config-section">
+                    <h3><i class="fas fa-database"></i> Dataset Configuration</h3>
+                    <div class="form-group">
+                        <label for="plaintext_sample_limit">Plaintext Sample Limit</label>
+                        <input type="number" id="plaintext_sample_limit" value="20000" min="1000" max="100000">
+                    </div>
+                    <div class="form-group">
+                        <label for="test_size">Test Set Size (fraction)</label>
+                        <input type="number" id="test_size" value="0.25" min="0.1" max="0.5" step="0.05">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-brain"></i> Model Configuration</h3>
+                    <div class="form-group">
+                        <label for="max_iter">Max Iterations</label>
+                        <input type="number" id="max_iter" value="600" min="100" max="2000">
+                    </div>
+                    <div class="form-group">
+                        <label for="class_weight">Class Weight</label>
+                        <select id="class_weight">
+                            <option value="balanced">Balanced</option>
+                            <option value="None">None</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="solver">Solver</label>
+                        <select id="solver">
+                            <option value="lbfgs">LBFGS</option>
+                            <option value="liblinear">LibLinear</option>
+                            <option value="sag">SAG</option>
+                            <option value="saga">SAGA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3><i class="fas fa-lock"></i> Homomorphic Encryption</h3>
+                    <div class="form-group">
+                        <label for="poly_modulus_degree">Polynomial Modulus Degree</label>
+                        <select id="poly_modulus_degree">
+                            <option value="4096">4096</option>
+                            <option value="8192" selected>8192</option>
+                            <option value="16384">16384</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="coeff_mod_bit_sizes">Coefficient Modulus Bit Sizes</label>
+                        <div class="array-input">
+                            <input type="number" class="coeff-bit" value="60" min="20" max="60">
+                            <input type="number" class="coeff-bit" value="40" min="20" max="60">
+                            <input type="number" class="coeff-bit" value="40" min="20" max="60">
+                            <input type="number" class="coeff-bit" value="60" min="20" max="60">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="scale_power">Scale (2^n)</label>
+                        <input type="number" id="scale_power" value="40" min="20" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="encrypted_sample_limit">Encrypted Inference Sample Limit</label>
+                        <input type="number" id="encrypted_sample_limit" value="500" min="50" max="2000">
+                    </div>
+                </div>
+
+                <button class="run-button" onclick="runExperiment()">
+                    <i class="fas fa-play"></i> Run Experiment
+                </button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel">
+                <h2><i class="fas fa-chart-line"></i> Results</h2>
+                
+                <div id="status-section" class="results-section">
+                    <h3><i class="fas fa-info-circle"></i> Status</h3>
+                    <div id="status-indicator">
+                        <span class="status-indicator" id="status-dot"></span>
+                        <span id="status-text">Ready to run experiment</span>
+                    </div>
+                    <div class="progress-bar hidden" id="progress-bar">
+                        <div class="progress-bar-fill" id="progress-fill"></div>
+                    </div>
+                    <div id="error-container" class="hidden">
+                        <div class="error-message" id="error-message"></div>
+                    </div>
+                </div>
+
+                <div id="dataset-section" class="results-section hidden">
+                    <h3><i class="fas fa-database"></i> Dataset Information</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Samples</div>
+                            <div class="metric-value" id="total-samples">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Features</div>
+                            <div class="metric-value" id="total-features">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="plaintext-section" class="results-section hidden">
+                    <h3><i class="fas fa-eye"></i> Plaintext Performance</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Accuracy</div>
+                            <div class="metric-value" id="plaintext-accuracy">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Precision</div>
+                            <div class="metric-value" id="plaintext-precision">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Recall</div>
+                            <div class="metric-value" id="plaintext-recall">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">F1 Score</div>
+                            <div class="metric-value" id="plaintext-f1">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Training Time</div>
+                            <div class="metric-value" id="plaintext-training-time">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="encryption-section" class="results-section hidden">
+                    <h3><i class="fas fa-lock"></i> Encryption Performance</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Encryption Rate</div>
+                            <div class="metric-value" id="encryption-rate">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Decryption Rate</div>
+                            <div class="metric-value" id="decryption-rate">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Mean Abs Error</div>
+                            <div class="metric-value" id="encryption-mae">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Max Abs Error</div>
+                            <div class="metric-value" id="encryption-max-err">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="encrypted-section" class="results-section hidden">
+                    <h3><i class="fas fa-shield-alt"></i> Encrypted Inference</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Accuracy</div>
+                            <div class="metric-value" id="encrypted-accuracy">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Precision</div>
+                            <div class="metric-value" id="encrypted-precision">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Recall</div>
+                            <div class="metric-value" id="encrypted-recall">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">F1 Score</div>
+                            <div class="metric-value" id="encrypted-f1">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Inference Time</div>
+                            <div class="metric-value" id="encrypted-inference-time">-</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Mean Prob Diff</div>
+                            <div class="metric-value" id="encrypted-prob-diff">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="comparison-section" class="results-section hidden">
+                    <h3><i class="fas fa-balance-scale"></i> Performance Comparison</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Plaintext</th>
+                                <th>Encrypted</th>
+                                <th>Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+
+        function updateStatus(text, type = 'info', showProgress = false) {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            const progressBar = document.getElementById('progress-bar');
+            
+            statusText.textContent = text;
+            
+            // Remove all status classes
+            statusDot.className = 'status-indicator';
+            
+            // Add appropriate status class
+            if (type === 'running') {
+                statusDot.classList.add('status-running');
+            } else if (type === 'success') {
+                statusDot.classList.add('status-success');
+            } else if (type === 'error') {
+                statusDot.classList.add('status-error');
+            }
+            
+            // Show/hide progress bar
+            if (showProgress) {
+                progressBar.classList.remove('hidden');
+            } else {
+                progressBar.classList.add('hidden');
+            }
+        }
+
+        function showError(message, traceback = null) {
+            const errorContainer = document.getElementById('error-container');
+            const errorMessage = document.getElementById('error-message');
+            
+            let displayMessage = message;
+            if (traceback) {
+                displayMessage += '\n\nTraceback:\n' + traceback;
+            }
+            
+            errorMessage.textContent = displayMessage;
+            errorContainer.classList.remove('hidden');
+        }
+
+        function hideError() {
+            const errorContainer = document.getElementById('error-container');
+            errorContainer.classList.add('hidden');
+        }
+
+        function getConfiguration() {
+            // Get coefficient modulus bit sizes as array
+            const coeffBits = Array.from(document.querySelectorAll('.coeff-bit')).map(input => parseInt(input.value));
+            
+            return {
+                plaintext_sample_limit: parseInt(document.getElementById('plaintext_sample_limit').value),
+                test_size: parseFloat(document.getElementById('test_size').value),
+                max_iter: parseInt(document.getElementById('max_iter').value),
+                class_weight: document.getElementById('class_weight').value === 'None' ? null : document.getElementById('class_weight').value,
+                solver: document.getElementById('solver').value,
+                poly_modulus_degree: parseInt(document.getElementById('poly_modulus_degree').value),
+                coeff_mod_bit_sizes: coeffBits,
+                scale: Math.pow(2, parseInt(document.getElementById('scale_power').value)),
+                encrypted_sample_limit: parseInt(document.getElementById('encrypted_sample_limit').value)
+            };
+        }
+
+        function displayResults(results) {
+            if (results.error) {
+                showError(results.error, results.traceback);
+                updateStatus('Experiment failed', 'error');
+                return;
+            }
+
+            hideError();
+
+            // Dataset information
+            if (results.dataset_info) {
+                document.getElementById('total-samples').textContent = results.dataset_info.samples.toLocaleString();
+                document.getElementById('total-features').textContent = results.dataset_info.features;
+                document.getElementById('dataset-section').classList.remove('hidden');
+            }
+
+            // Plaintext results
+            if (results.plaintext) {
+                const p = results.plaintext;
+                document.getElementById('plaintext-accuracy').textContent = (p.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('plaintext-precision').textContent = (p.precision * 100).toFixed(2) + '%';
+                document.getElementById('plaintext-recall').textContent = (p.recall * 100).toFixed(2) + '%';
+                document.getElementById('plaintext-f1').textContent = (p.f1 * 100).toFixed(2) + '%';
+                document.getElementById('plaintext-training-time').textContent = p.training_time.toFixed(2) + 's';
+                document.getElementById('plaintext-section').classList.remove('hidden');
+            }
+
+            // Encryption performance
+            if (results.encryption_performance) {
+                const ep = results.encryption_performance;
+                document.getElementById('encryption-rate').textContent = ep.encryption_rate.toFixed(1) + ' s/sec';
+                document.getElementById('decryption-rate').textContent = ep.decryption_rate.toFixed(1) + ' s/sec';
+                document.getElementById('encryption-mae').textContent = ep.mae.toExponential(2);
+                document.getElementById('encryption-max-err').textContent = ep.max_abs_err.toExponential(2);
+                document.getElementById('encryption-section').classList.remove('hidden');
+            }
+
+            // Encrypted inference results
+            if (results.encrypted) {
+                const e = results.encrypted;
+                document.getElementById('encrypted-accuracy').textContent = (e.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('encrypted-precision').textContent = (e.precision * 100).toFixed(2) + '%';
+                document.getElementById('encrypted-recall').textContent = (e.recall * 100).toFixed(2) + '%';
+                document.getElementById('encrypted-f1').textContent = (e.f1 * 100).toFixed(2) + '%';
+                document.getElementById('encrypted-inference-time').textContent = e.inference_time.toFixed(2) + 's';
+                document.getElementById('encrypted-prob-diff').textContent = e.mean_prob_diff.toExponential(3);
+                document.getElementById('encrypted-section').classList.remove('hidden');
+            }
+
+            // Comparison table
+            if (results.plaintext && results.encrypted) {
+                createComparisonTable(results.plaintext, results.encrypted);
+                document.getElementById('comparison-section').classList.remove('hidden');
+            }
+
+            updateStatus('Experiment completed successfully', 'success');
+        }
+
+        function createComparisonTable(plaintext, encrypted) {
+            const tbody = document.getElementById('comparison-tbody');
+            tbody.innerHTML = '';
+
+            const metrics = [
+                { name: 'Accuracy', key: 'accuracy', format: 'percentage' },
+                { name: 'Precision', key: 'precision', format: 'percentage' },
+                { name: 'Recall', key: 'recall', format: 'percentage' },
+                { name: 'F1 Score', key: 'f1', format: 'percentage' }
+            ];
+
+            metrics.forEach(metric => {
+                const row = document.createElement('tr');
+                const plaintextVal = plaintext[metric.key];
+                const encryptedVal = encrypted[metric.key];
+                const difference = encryptedVal - plaintextVal;
+
+                const formatValue = (val) => {
+                    if (metric.format === 'percentage') {
+                        return (val * 100).toFixed(2) + '%';
+                    }
+                    return val.toFixed(4);
+                };
+
+                const formatDifference = (diff) => {
+                    const sign = diff >= 0 ? '+' : '';
+                    if (metric.format === 'percentage') {
+                        return sign + (diff * 100).toFixed(2) + '%';
+                    }
+                    return sign + diff.toFixed(4);
+                };
+
+                row.innerHTML = `
+                    <td><strong>${metric.name}</strong></td>
+                    <td>${formatValue(plaintextVal)}</td>
+                    <td>${formatValue(encryptedVal)}</td>
+                    <td style="color: ${difference >= 0 ? 'green' : 'red'}">${formatDifference(difference)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        async function runExperiment() {
+            if (isRunning) return;
+
+            isRunning = true;
+            const button = document.querySelector('.run-button');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running Experiment...';
+
+            // Hide previous results
+            document.querySelectorAll('.results-section:not(#status-section)').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            updateStatus('Starting experiment...', 'running', true);
+
+            try {
+                const config = getConfiguration();
+                const response = await fetch('/run_experiment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(config)
+                });
+
+                const results = await response.json();
+                displayResults(results);
+            } catch (error) {
+                showError('Network error: ' + error.message);
+                updateStatus('Network error occurred', 'error');
+            } finally {
+                isRunning = false;
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-play"></i> Run Experiment';
+            }
+        }
+
+        // Initialize status
+        updateStatus('Ready to run experiment', 'info');
+    </script>
+</body>
+</html>
